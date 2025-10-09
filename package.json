@@ -4,10 +4,15 @@
   "description": "A resilient Aptos client with automatic failover and recovery",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
-    "example": "node dist/example.js"
+    "example": "tsx examples/basic-usage.ts"
   },
   "keywords": [
     "aptos",
@@ -24,6 +29,7 @@
   "devDependencies": {
     "@aptos-labs/ts-sdk": "^1.0.0",
     "@types/node": "^20.0.0",
+    "tsx": "^4.0.0",
     "typescript": "^5.0.0"
   }
 }

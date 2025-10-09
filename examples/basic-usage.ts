@@ -1,4 +1,4 @@
-import { AptosResilientClient } from "./AptosResilientClient";
+import { AptosResilientClient } from "../src/AptosResilientClient";
 import { AptosConfig, Network } from "@aptos-labs/ts-sdk";
 
 /**
