@@ -41,26 +41,43 @@ export class AptosResilientClient {
   }
 
   /**
+   * Extract the fullnode URL from an endpoint (string or AptosConfig)
+   */
+  private getEndpointUrl(endpoint: string | AptosConfig): string {
+    if (typeof endpoint === 'string') {
+      return endpoint;
+    }
+    // AptosConfig object - extract the fullnode URL
+    return endpoint.fullnode || '';
+  }
+
+  /**
    * Initialize Aptos client instances for each endpoint
    */
   private initializeClients(): void {
     this.clients = this.config.endpoints.map((endpoint) => {
-      const aptosConfig = new AptosConfig({
-        ...this.config.aptosConfig,
-        fullnode: endpoint,
-      });
-      return new Aptos(aptosConfig);
+      if (typeof endpoint === 'string') {
+        // String endpoint: merge with base aptosConfig
+        const aptosConfig = new AptosConfig({
+          ...this.config.aptosConfig,
+          fullnode: endpoint,
+        });
+        return new Aptos(aptosConfig);
+      } else {
+        // AptosConfig object: use directly
+        return new Aptos(endpoint);
+      }
     });
 
-    this.endpointStates = this.config.endpoints.map((url) => ({
-      url,
+    this.endpointStates = this.config.endpoints.map((endpoint) => ({
+      url: this.getEndpointUrl(endpoint),
       healthy: true,
       consecutiveFailures: 0,
       lastSuccessTime: Date.now(),
     }));
 
     log('info', `Initialized ${this.clients.length} clients`, {
-      endpoints: this.config.endpoints,
+      endpoints: this.endpointStates.map(s => s.url),
     });
   }
 

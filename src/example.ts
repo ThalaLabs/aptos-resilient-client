@@ -1,4 +1,59 @@
 import { AptosResilientClient } from "./AptosResilientClient";
+import { AptosConfig, Network } from "@aptos-labs/ts-sdk";
+
+/**
+ * Example: Using AptosConfig objects with API keys (e.g., Geomo provider)
+ */
+async function apiKeyExample() {
+  console.log("=== API Key Example ===\n");
+
+  // Example: Configure client with API keys for different providers
+  const resilientClient = new AptosResilientClient({
+    endpoints: [
+      // Primary: Geomo RPC with API key
+      new AptosConfig({
+        fullnode: "https://aptos-mainnet.geomo.xyz/v1",
+        network: Network.MAINNET,
+        clientConfig: {
+          API_KEY: process.env.GEOMO_API_KEY || "your-geomo-api-key",
+        },
+      }),
+      // Backup: Another provider with different API key
+      new AptosConfig({
+        fullnode: "https://rpc.sentio.xyz/aptos/v1",
+        network: Network.MAINNET,
+        clientConfig: {
+          API_KEY: process.env.SENTIO_API_KEY || "your-sentio-api-key",
+        },
+      }),
+      // Fallback: Free public endpoint (no API key needed)
+      "https://api.mainnet.aptoslabs.com/v1",
+    ],
+    unhealthyThreshold: 2,
+    healthCheckInterval: 30000,
+    requestTimeout: 10000,
+  });
+
+  const client = resilientClient.getClient();
+
+  try {
+    console.log("Fetching ledger info with API key authentication...");
+    const ledgerInfo = await client.getLedgerInfo();
+    console.log("Success! Ledger info:", {
+      chainId: ledgerInfo.chain_id,
+      epoch: ledgerInfo.epoch,
+      blockHeight: ledgerInfo.block_height,
+    });
+
+    const stats = resilientClient.getStats();
+    console.log("\nActive endpoint:", stats.activeEndpointUrl);
+    console.log("Total failovers:", stats.totalFailovers);
+  } catch (error) {
+    console.error("Error:", error);
+  } finally {
+    resilientClient.destroy();
+  }
+}
 
 /**
  * Example usage of AptosResilientClient
@@ -106,8 +161,13 @@ async function failoverDemo() {
 
 // Run the examples
 if (require.main === module) {
-  console.log("Running basic example...\n");
-  main()
+  console.log("Running API key example...\n");
+  apiKeyExample()
+    .then(() => {
+      console.log("\n" + "=".repeat(50) + "\n");
+      console.log("Running basic example...\n");
+      return main();
+    })
     .then(() => {
       console.log("\n" + "=".repeat(50) + "\n");
       return failoverDemo();

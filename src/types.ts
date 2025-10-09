@@ -5,10 +5,22 @@ import { AptosConfig } from "@aptos-labs/ts-sdk";
  */
 export interface ResilientClientConfig {
   /**
-   * Array of RPC endpoint URLs in priority order
-   * The first endpoint has the highest priority
+   * Array of RPC endpoints in priority order (highest priority first)
+   *
+   * Supports two formats:
+   * 1. Simple URL string: Uses the base `aptosConfig` settings
+   *    Example: "https://api.mainnet.aptoslabs.com/v1"
+   *
+   * 2. Full AptosConfig object: Complete control per endpoint
+   *    Example: new AptosConfig({
+   *      fullnode: "https://rpc.provider.com",
+   *      network: Network.MAINNET,
+   *      clientConfig: { API_KEY: "your-key" }
+   *    })
+   *
+   * You can mix both formats in the same array.
    */
-  endpoints: string[];
+  endpoints: Array<string | AptosConfig>;
 
   /**
    * Number of consecutive failures before marking an endpoint as unhealthy
@@ -36,8 +48,12 @@ export interface ResilientClientConfig {
   requestTimeout?: number;
 
   /**
-   * Optional custom AptosConfig settings to apply to all clients
-   * Note: The network URL will be overridden by the endpoints array
+   * Optional default AptosConfig settings for string endpoints
+   *
+   * These settings are merged when an endpoint is provided as a string.
+   * Ignored for endpoints provided as AptosConfig objects.
+   *
+   * Note: Do not include `fullnode` - it will be set from the endpoint URL
    */
   aptosConfig?: Partial<Omit<AptosConfig, 'fullnode'>>;
 }
