@@ -2,7 +2,7 @@ import { AptosResilientClient } from "../src/AptosResilientClient";
 import { AptosConfig, Network } from "@aptos-labs/ts-sdk";
 
 /**
- * Example: Using AptosConfig objects with API keys (e.g., Geomo provider)
+ * Example: Using AptosConfig objects with API keys (e.g., Geomi provider)
  */
 async function apiKeyExample() {
   console.log("=== API Key Example ===\n");
@@ -10,24 +10,19 @@ async function apiKeyExample() {
   // Example: Configure client with API keys for different providers
   const resilientClient = new AptosResilientClient({
     endpoints: [
-      // Primary: Geomo RPC with API key
+      // Primary: Geomi RPC with API key
       new AptosConfig({
-        fullnode: "https://aptos-mainnet.geomo.xyz/v1",
+        fullnode: "https://api.mainnet.aptoslabs.com/v1",
         network: Network.MAINNET,
         clientConfig: {
-          API_KEY: process.env.GEOMO_API_KEY || "your-geomo-api-key",
+          API_KEY: process.env.GEOMI_API_KEY || "your-geomi-api-key",
         },
       }),
       // Backup: Another provider with different API key
       new AptosConfig({
-        fullnode: "https://rpc.sentio.xyz/aptos/v1",
+        fullnode: "https://1rpc.io/aptos/v1",
         network: Network.MAINNET,
-        clientConfig: {
-          API_KEY: process.env.SENTIO_API_KEY || "your-sentio-api-key",
-        },
       }),
-      // Fallback: Free public endpoint (no API key needed)
-      "https://api.mainnet.aptoslabs.com/v1",
     ],
     unhealthyThreshold: 2,
     healthCheckInterval: 30000,
@@ -62,7 +57,7 @@ async function main() {
   // Create a resilient client with multiple endpoints
   const resilientClient = new AptosResilientClient({
     endpoints: [
-      "https://rpc.sentio.xyz/aptos/v1", // Primary
+      "https://1rpc.io/aptos/v1", // Primary
       "https://api.mainnet.aptoslabs.com/v1", // Backup 1
     ],
     unhealthyThreshold: 3, // Mark unhealthy after 3 consecutive failures

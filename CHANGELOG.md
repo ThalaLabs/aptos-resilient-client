@@ -1,5 +1,11 @@
 # @thalalabs/aptos-resilient-client
 
+## 0.1.3
+
+### Patch Changes
+
+- fix endpoints in example
+
 ## 0.1.2
 
 ### Patch Changes
