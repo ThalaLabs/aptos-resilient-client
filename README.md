@@ -27,9 +27,8 @@ import { AptosConfig } from "@aptos-labs/ts-sdk";
 // Create a resilient client with multiple endpoints
 const resilientClient = new AptosResilientClient({
   endpoints: [
-    new AptosConfig({ fullnode: "https://fullnode.mainnet.aptoslabs.com/v1" }), // Primary
-    new AptosConfig({ fullnode: "https://aptos-mainnet.nodereal.io/v1" }),       // Backup 1
-    new AptosConfig({ fullnode: "https://mainnet.aptoslabs.com/v1" }),           // Backup 2
+    new AptosConfig({ fullnode: "https://api.mainnet.aptoslabs.com/v1" }), // Primary
+    new AptosConfig({ fullnode: "https://1rpc.io/aptos/v1" }),              // Backup
   ],
   unhealthyThreshold: 3,      // Mark endpoint unhealthy after 3 failures
   healthCheckInterval: 30000, // Check every 30 seconds
@@ -187,8 +186,8 @@ import { AptosConfig } from "@aptos-labs/ts-sdk";
 
 const resilientClient = new AptosResilientClient({
   endpoints: [
-    new AptosConfig({ fullnode: "https://fullnode.mainnet.aptoslabs.com/v1" }),
-    new AptosConfig({ fullnode: "https://mainnet.aptoslabs.com/v1" }),
+    new AptosConfig({ fullnode: "https://api.mainnet.aptoslabs.com/v1" }),
+    new AptosConfig({ fullnode: "https://1rpc.io/aptos/v1" }),
   ],
 });
 

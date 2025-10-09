@@ -126,7 +126,7 @@ async function failoverDemo() {
     endpoints: [
       "https://invalid-endpoint-1.example.com", // This will fail
       "https://invalid-endpoint-2.example.com", // This will also fail
-      "https://fullnode.mainnet.aptoslabs.com/v1", // This should work
+      "https://api.mainnet.aptoslabs.com/v1", // This should work
     ],
     unhealthyThreshold: 2, // Mark unhealthy after 2 consecutive failures
     healthCheckInterval: 10000, // Check every 10 seconds
