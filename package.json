@@ -1,6 +1,6 @@
 {
   "name": "@thalalabs/aptos-resilient-client",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A resilient Aptos client with automatic failover and recovery",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
