@@ -1,5 +1,11 @@
 # @thalalabs/aptos-resilient-client
 
+## 0.1.1
+
+### Patch Changes
+
+- e89de48: Update README documentation to correctly reflect that endpoints parameter only accepts AptosConfig[] objects. Fixed all examples to use AptosConfig instead of string URLs, and removed incorrect aptosConfig configuration option from documentation.
+
 ## 0.1.0
 
 ### Minor Changes
