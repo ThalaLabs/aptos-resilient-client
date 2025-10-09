@@ -16,18 +16,30 @@ export class AptosResilientClient {
   private totalRecoveries: number = 0;
   private proxy: Aptos;
 
-  constructor(config: ResilientClientConfig) {
+  constructor(config: {
+    endpoints: Array<string | AptosConfig>;
+    unhealthyThreshold?: number;
+    healthCheckInterval?: number;
+    requestTimeout?: number;
+  }) {
     if (!config.endpoints || config.endpoints.length === 0) {
       throw new Error("At least one endpoint must be provided");
     }
 
-    // Set default values
+    // Convert all string endpoints to AptosConfig immediately
+    const aptosConfigs = config.endpoints.map((endpoint) => {
+      if (typeof endpoint === 'string') {
+        return new AptosConfig({ fullnode: endpoint });
+      }
+      return endpoint;
+    });
+
+    // Set default values with only AptosConfig[]
     this.config = {
-      endpoints: config.endpoints,
+      endpoints: aptosConfigs,
       unhealthyThreshold: config.unhealthyThreshold ?? 3,
       healthCheckInterval: config.healthCheckInterval ?? 30000,
       requestTimeout: config.requestTimeout ?? 10000,
-      aptosConfig: config.aptosConfig ?? {},
     };
 
     // Initialize clients and state for each endpoint
@@ -41,36 +53,16 @@ export class AptosResilientClient {
   }
 
   /**
-   * Extract the fullnode URL from an endpoint (string or AptosConfig)
-   */
-  private getEndpointUrl(endpoint: string | AptosConfig): string {
-    if (typeof endpoint === 'string') {
-      return endpoint;
-    }
-    // AptosConfig object - extract the fullnode URL
-    return endpoint.fullnode || '';
-  }
-
-  /**
    * Initialize Aptos client instances for each endpoint
    */
   private initializeClients(): void {
-    this.clients = this.config.endpoints.map((endpoint) => {
-      if (typeof endpoint === 'string') {
-        // String endpoint: merge with base aptosConfig
-        const aptosConfig = new AptosConfig({
-          ...this.config.aptosConfig,
-          fullnode: endpoint,
-        });
-        return new Aptos(aptosConfig);
-      } else {
-        // AptosConfig object: use directly
-        return new Aptos(endpoint);
-      }
+    // All endpoints are now AptosConfig objects
+    this.clients = this.config.endpoints.map((aptosConfig) => {
+      return new Aptos(aptosConfig);
     });
 
-    this.endpointStates = this.config.endpoints.map((endpoint) => ({
-      url: this.getEndpointUrl(endpoint),
+    this.endpointStates = this.config.endpoints.map((aptosConfig) => ({
+      url: aptosConfig.fullnode || '',
       healthy: true,
       consecutiveFailures: 0,
       lastSuccessTime: Date.now(),
