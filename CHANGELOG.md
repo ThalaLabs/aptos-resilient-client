@@ -1,4 +1,4 @@
-# aptos-resilient-client
+# @thalalabs/aptos-resilient-client
 
 ## 0.1.0
 

@@ -15,13 +15,13 @@ A resilient Aptos client with automatic failover and recovery capabilities. This
 ## Installation
 
 ```bash
-npm install aptos-resilient-client @aptos-labs/ts-sdk
+npm install @thalalabs/aptos-resilient-client @aptos-labs/ts-sdk
 ```
 
 ## Quick Start
 
 ```typescript
-import { AptosResilientClient } from "aptos-resilient-client";
+import { AptosResilientClient } from "@thalalabs/aptos-resilient-client";
 
 // Create a resilient client with multiple endpoints
 const resilientClient = new AptosResilientClient({
@@ -182,7 +182,7 @@ interface EndpointState {
 ### Basic Usage
 
 ```typescript
-import { AptosResilientClient } from "aptos-resilient-client";
+import { AptosResilientClient } from "@thalalabs/aptos-resilient-client";
 
 const resilientClient = new AptosResilientClient({
   endpoints: [
