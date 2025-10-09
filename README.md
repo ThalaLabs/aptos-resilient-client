@@ -289,13 +289,13 @@ const resilientClient = new AptosResilientClient({
 ### Build
 
 ```bash
-npm run build
+pnpm build
 ```
 
 ### Run Example
 
 ```bash
-npm run example
+pnpm example
 ```
 
 ## Best Practices
