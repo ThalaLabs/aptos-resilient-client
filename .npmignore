@@ -34,3 +34,6 @@ coverage/
 # Git
 .git/
 .gitattributes
+
+# Changesets
+.changeset/
