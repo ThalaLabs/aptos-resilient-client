@@ -22,13 +22,14 @@ npm install @thalalabs/aptos-resilient-client @aptos-labs/ts-sdk
 
 ```typescript
 import { AptosResilientClient } from "@thalalabs/aptos-resilient-client";
+import { AptosConfig } from "@aptos-labs/ts-sdk";
 
 // Create a resilient client with multiple endpoints
 const resilientClient = new AptosResilientClient({
   endpoints: [
-    "https://fullnode.mainnet.aptoslabs.com/v1", // Primary
-    "https://aptos-mainnet.nodereal.io/v1",       // Backup 1
-    "https://mainnet.aptoslabs.com/v1",           // Backup 2
+    new AptosConfig({ fullnode: "https://fullnode.mainnet.aptoslabs.com/v1" }), // Primary
+    new AptosConfig({ fullnode: "https://aptos-mainnet.nodereal.io/v1" }),       // Backup 1
+    new AptosConfig({ fullnode: "https://mainnet.aptoslabs.com/v1" }),           // Backup 2
   ],
   unhealthyThreshold: 3,      // Mark endpoint unhealthy after 3 failures
   healthCheckInterval: 30000, // Check every 30 seconds
@@ -57,11 +58,10 @@ resilientClient.destroy();
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `endpoints` | `string[]` | **required** | Array of RPC endpoint URLs in priority order (first = highest priority) |
+| `endpoints` | `AptosConfig[]` | **required** | Array of AptosConfig objects in priority order (first = highest priority). Each AptosConfig can specify fullnode URL, network, and custom client configuration (headers, API keys, etc.) |
 | `unhealthyThreshold` | `number` | `3` | Number of consecutive failures before marking endpoint as unhealthy. Unhealthy endpoints are skipped in future requests. |
 | `healthCheckInterval` | `number` | `30000` | Interval in milliseconds between health checks for unhealthy endpoints |
 | `requestTimeout` | `number` | `10000` | Timeout in milliseconds for each request |
-| `aptosConfig` | `Partial<AptosConfig>` | `{}` | Optional custom AptosConfig settings (network URL will be overridden by endpoints) |
 
 ## How It Works
 
@@ -183,11 +183,12 @@ interface EndpointState {
 
 ```typescript
 import { AptosResilientClient } from "@thalalabs/aptos-resilient-client";
+import { AptosConfig } from "@aptos-labs/ts-sdk";
 
 const resilientClient = new AptosResilientClient({
   endpoints: [
-    "https://fullnode.mainnet.aptoslabs.com/v1",
-    "https://mainnet.aptoslabs.com/v1",
+    new AptosConfig({ fullnode: "https://fullnode.mainnet.aptoslabs.com/v1" }),
+    new AptosConfig({ fullnode: "https://mainnet.aptoslabs.com/v1" }),
   ],
 });
 
@@ -208,8 +209,13 @@ resilientClient.destroy();
 ### Monitoring Health
 
 ```typescript
+import { AptosConfig } from "@aptos-labs/ts-sdk";
+
 const resilientClient = new AptosResilientClient({
-  endpoints: ["https://endpoint1.com", "https://endpoint2.com"],
+  endpoints: [
+    new AptosConfig({ fullnode: "https://endpoint1.com" }),
+    new AptosConfig({ fullnode: "https://endpoint2.com" }),
+  ],
   healthCheckInterval: 10000, // Check every 10 seconds
 });
 
@@ -230,11 +236,13 @@ setInterval(() => {
 ### Cost Optimization Use Case
 
 ```typescript
+import { AptosConfig } from "@aptos-labs/ts-sdk";
+
 // Optimize for cost: use cheap primary, only use expensive backups when necessary
 const resilientClient = new AptosResilientClient({
   endpoints: [
-    "https://cheap-primary.example.com",    // Cheapest, use whenever possible
-    "https://expensive-backup.example.com", // More expensive, use when primary fails
+    new AptosConfig({ fullnode: "https://cheap-primary.example.com" }),    // Cheapest, use whenever possible
+    new AptosConfig({ fullnode: "https://expensive-backup.example.com" }), // More expensive, use when primary fails
   ],
   unhealthyThreshold: 3,      // Allow 3 failures before giving up on primary
   healthCheckInterval: 30000, // Check primary every 30s to switch back ASAP
@@ -242,26 +250,38 @@ const resilientClient = new AptosResilientClient({
 });
 ```
 
-### Custom Configuration
+### Custom Configuration with API Keys
 
 ```typescript
+import { AptosConfig, Network } from "@aptos-labs/ts-sdk";
+
 const resilientClient = new AptosResilientClient({
   endpoints: [
-    "https://primary.example.com",
-    "https://backup1.example.com",
-    "https://backup2.example.com",
+    // Primary: Provider with API key
+    new AptosConfig({
+      fullnode: "https://primary.example.com",
+      network: Network.MAINNET,
+      clientConfig: {
+        API_KEY: "your-api-key",
+        headers: {
+          "X-Custom-Header": "value"
+        }
+      }
+    }),
+    // Backup: Another provider with different API key
+    new AptosConfig({
+      fullnode: "https://backup.example.com",
+      network: Network.MAINNET,
+      clientConfig: {
+        API_KEY: "your-backup-api-key",
+      }
+    }),
+    // Fallback: Free public endpoint (no API key needed)
+    new AptosConfig({ fullnode: "https://api.mainnet.aptoslabs.com/v1" }),
   ],
   unhealthyThreshold: 2,       // More aggressive - mark unhealthy after 2 failures
   healthCheckInterval: 60000,  // Check every minute
   requestTimeout: 15000,       // 15 second timeout
-  aptosConfig: {
-    // Additional Aptos config options
-    clientConfig: {
-      headers: {
-        "X-Custom-Header": "value"
-      }
-    }
-  }
 });
 ```
 
