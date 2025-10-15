@@ -34,11 +34,50 @@ export async function withTimeout<T>(
 export function isFailoverError(error: any): boolean {
   if (!error) return false;
 
+  // === Step 1: Check structured error properties (most reliable) ===
+
+  // Check for Move VM errors (business logic errors, should NOT trigger failover)
+  // These have vm_error_code or specific error_codes in the data property
+  if (error.data?.vm_error_code !== undefined) {
+    // This is a Move contract abort/error - do not failover
+    return false;
+  }
+
+  if (error.data?.error_code === 'invalid_input' || error.data?.error_code === 'vm_error') {
+    // This is a contract validation error - do not failover
+    return false;
+  }
+
+  // Check HTTP status codes
+  if (typeof error.status === 'number') {
+    // 5xx errors (server errors) should trigger failover
+    if (error.status >= 500 && error.status < 600) {
+      return true;
+    }
+
+    // Special 4xx errors that SHOULD trigger failover
+    // These indicate temporary issues that another endpoint might not have
+    if (error.status === 429 || error.status === 408 || error.status === 499) {
+      // 429 = Too Many Requests (rate limited)
+      // 408 = Request Timeout
+      // 499 = Client Closed Request
+      return true;
+    }
+
+    // Other 4xx errors (client errors like 400, 404) should NOT trigger failover
+    // These indicate invalid requests, not network issues
+    if (error.status >= 400 && error.status < 500) {
+      return false;
+    }
+  }
+
+  // === Step 2: Fall back to string matching for network errors ===
+
   const errorMessage = error.message?.toLowerCase() || '';
   const errorString = String(error).toLowerCase();
 
-  // Common network-related errors
-  const networkErrors = [
+  // Common network-related error keywords
+  const networkErrorKeywords = [
     'timeout',
     'timed out',
     'econnrefused',
@@ -47,13 +86,20 @@ export function isFailoverError(error: any): boolean {
     'network',
     'fetch failed',
     'socket hang up',
-    '503',
-    '502',
-    '504',
-    'gateway',
+    'connection refused',
+    'connection reset',
+    'getaddrinfo',
+    // Rate limit related keywords
+    'rate limit',
+    'rate limited',
+    'too many requests',
+    'quota exceeded',
+    'quota limit',
+    'throttled',
+    'throttling',
   ];
 
-  return networkErrors.some(
+  return networkErrorKeywords.some(
     (keyword) => errorMessage.includes(keyword) || errorString.includes(keyword)
   );
 }

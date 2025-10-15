@@ -1,5 +1,11 @@
 # @thalalabs/aptos-resilient-client
 
+## 0.1.4
+
+### Patch Changes
+
+- fix failover bug
+
 ## 0.1.3
 
 ### Patch Changes
