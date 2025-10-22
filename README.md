@@ -306,6 +306,26 @@ pnpm example
 4. **Cleanup**: Always call `destroy()` when you're done to clean up the health check interval
 5. **Error Handling**: Wrap operations in try-catch blocks as you would with the standard Aptos client
 
+## Showcase
+
+```typescript
+import { AptosResilientClient } from "@thalalabs/aptos-resilient-client";
+
+// Create a resilient client with multiple endpoints
+const resilientClient = new AptosResilientClient({
+  endpoints: [
+    new AptosConfig({ fullnode: "https://your-primary-aptos-rpc/v1" }), // Primary
+    new AptosConfig({ fullnode: "https://api.mainnet.aptoslabs.com/v1" }), // Backup
+  ],
+  unhealthyThreshold: 3,      // Mark endpoint unhealthy after 3 failures
+  healthCheckInterval: 30000, // Check every 30 seconds
+  requestTimeout: 10000,      // 10 second timeout per request
+});
+
+// Get the Aptos client instance
+const client = resilientClient.getClient();
+```
+
 ## License
 
 MIT
